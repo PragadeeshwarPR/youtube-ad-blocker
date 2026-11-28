@@ -1,0 +1,38 @@
+! Title: YouTube Ad Blocker filters
+! Description: Cosmetic and network filters for YouTube ads (uBlock Origin / AdGuard syntax)
+! Homepage: https://github.com/PragadeeshwarPR/youtube-ad-blocker
+! Expires: 1 day
+
+! --- Network ---
+||youtube.com/api/stats/ads^
+||youtube.com/pagead/
+||youtube.com/ptracking^
+||youtube.com/get_midroll_
+||googleads.g.doubleclick.net^
+||pagead2.googlesyndication.com^
+||static.doubleclick.net^$domain=youtube.com
+
+! --- Cosmetic ---
+youtube.com###masthead-ad
+youtube.com###player-ads
+youtube.com##.video-ads
+youtube.com##.ytp-ad-module
+youtube.com##.ytp-ad-overlay-container
+youtube.com##ytd-ad-slot-renderer
+youtube.com##ytd-in-feed-ad-layout-renderer
+youtube.com##ytd-display-ad-renderer
+youtube.com##ytd-promoted-sparkles-web-renderer
+youtube.com##ytd-promoted-video-renderer
+youtube.com##ytd-banner-promo-renderer
+youtube.com##ytd-statement-banner-renderer
+youtube.com##ytd-companion-slot-renderer
+youtube.com##ytm-promoted-sparkles-web-renderer
+youtube.com##ytm-companion-ad-renderer
+youtube.com##ytm-promoted-video-renderer
+youtube.com##ad-slot-renderer
+youtube.com##ytd-rich-item-renderer:has(> #content > ytd-ad-slot-renderer)
+
+! --- Strip ad data from player responses (uBlock Origin) ---
+youtube.com##+js(json-prune, playerResponse.adPlacements playerResponse.playerAds playerResponse.adSlots adPlacements playerAds adSlots)
+youtube.com##+js(set, ytInitialPlayerResponse.adPlacements, undefined)
+youtube.com##+js(set, ytInitialPlayerResponse.playerAds, undefined)
