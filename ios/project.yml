@@ -1,0 +1,24 @@
+name: YouTubeAdBlocker
+options:
+  bundleIdPrefix: com.pragadeeshwarpr
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  YouTubeAdBlocker:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: ../youtube-ad-blocker.user.js
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pragadeeshwarpr.ytadblocker
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "YT Ad Blocker"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
