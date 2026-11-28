@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Ad Blocker
 // @namespace    https://github.com/PragadeeshwarPR/youtube-ad-blocker
-// @version      1.0.0
+// @version      1.1.0
 // @description  Blocks and skips YouTube ads on mobile and desktop browsers (Android and iOS).
 // @author       PragadeeshwarPR
 // @license      MIT
@@ -33,6 +33,11 @@
     }
     // Player response may be nested (e.g. { playerResponse: {...} }).
     if (obj.playerResponse) prune(obj.playerResponse);
+    if (Array.isArray(obj.contents)) {
+      obj.contents = obj.contents.filter((c) => !(c && (c.adSlotRenderer ||
+        (c.richItemRenderer && c.richItemRenderer.content &&
+         c.richItemRenderer.content.adSlotRenderer))));
+    }
     return obj;
   }
 
@@ -56,6 +61,31 @@
           if (this.url && this.url.includes('/youtubei/v1/')) prune(data);
         } catch (_) { /* ignore */ }
         return data;
+      });
+    };
+  }
+
+  const API_RE = /\/youtubei\/v1\/(player|next|browse|get_watch|reel)/;
+  const nativeFetch = window.fetch;
+  if (typeof nativeFetch === 'function') {
+    window.fetch = function (input, init) {
+      const promise = nativeFetch.apply(this, arguments);
+      let url = '';
+      try { url = typeof input === 'string' ? input : (input && input.url) || ''; } catch (_) {}
+      if (!API_RE.test(url)) return promise;
+      return promise.then(async (response) => {
+        try {
+          const text = await response.clone().text();
+          if (!looksLikePlayerData(text)) return response;
+          const data = prune(nativeParse.call(JSON, text));
+          return new Response(JSON.stringify(data), {
+            status: response.status,
+            statusText: response.statusText,
+            headers: response.headers,
+          });
+        } catch (_) {
+          return response;
+        }
       });
     };
   }
@@ -135,10 +165,13 @@
     if (!adShowing) return;
 
     const video = player.querySelector('video.html5-main-video, video');
-    if (video && isFinite(video.duration) && video.duration > 0) {
+    if (video) {
       video.muted = true;
       video.playbackRate = 16;
-      video.currentTime = video.duration; // jump to the end of the ad
+      if (isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = video.duration; // jump to the end of the ad
+      }
+      if (video.paused) video.play().catch(() => {});
     }
 
     document.querySelectorAll(SKIP_BUTTONS).forEach((btn) => {
@@ -184,8 +217,8 @@
   injectStyle();
   document.addEventListener('DOMContentLoaded', injectStyle);
 
-  // Low-cost polling plus a mutation observer so ads are cut within ~ms.
-  setInterval(tick, 300);
+  // Fast polling plus a mutation observer so ads are cut almost instantly.
+  setInterval(tick, 100);
   const start = () => {
     new MutationObserver(tick).observe(document.documentElement, {
       childList: true,
