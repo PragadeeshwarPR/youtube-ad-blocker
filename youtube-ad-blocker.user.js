@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Ad Blocker
 // @namespace    https://github.com/PragadeeshwarPR/youtube-ad-blocker
-// @version      1.1.0
+// @version      1.2.0
 // @description  Blocks and skips YouTube ads on mobile and desktop browsers (Android and iOS).
 // @author       PragadeeshwarPR
 // @license      MIT
@@ -129,10 +129,8 @@
     '.ad-container',
     '.ad-div',
     '.masthead-ad-control',
-    'tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)',
     'ytd-enforcement-message-view-model',
     '#panels ytd-ads-engagement-panel-content-renderer',
-    'ytd-rich-item-renderer:has(> #content > ytd-ad-slot-renderer)',
   ];
 
   function injectStyle() {
@@ -206,27 +204,55 @@
   }
 
   /* ---------------------------------------------------------------
-   * Wire everything up.
+   * Wire everything up (event-driven, no heavy polling).
    * ------------------------------------------------------------- */
-  function tick() {
+  const PLAYER_SEL = '#movie_player, .html5-video-player';
+  let playerObserver = null;
+  let observedPlayer = null;
+  let scheduled = false;
+
+  function playerTick() {
     skipAd();
     restorePlayback();
+  }
+
+  // Watch only the player's class attribute: ads toggle "ad-showing" there.
+  function attachPlayerObserver() {
+    const player = document.querySelector(PLAYER_SEL);
+    if (!player || player === observedPlayer) return;
+    if (playerObserver) playerObserver.disconnect();
+    observedPlayer = player;
+    playerObserver = new MutationObserver(playerTick);
+    playerObserver.observe(player, { attributes: true, attributeFilter: ['class'] });
+    playerTick();
+  }
+
+  // Cheap, throttled page-level check (once per animation frame at most).
+  function pageTick() {
+    scheduled = false;
+    attachPlayerObserver();
     dismissEnforcement();
+  }
+  function schedulePageTick() {
+    if (scheduled) return;
+    scheduled = true;
+    (window.requestAnimationFrame || setTimeout)(pageTick);
   }
 
   injectStyle();
-  document.addEventListener('DOMContentLoaded', injectStyle);
+  document.addEventListener('DOMContentLoaded', () => { injectStyle(); schedulePageTick(); });
+  window.addEventListener('yt-navigate-finish', schedulePageTick, true);
+  window.addEventListener('pageshow', schedulePageTick);
 
-  // Fast polling plus a mutation observer so ads are cut almost instantly.
-  setInterval(tick, 100);
-  const start = () => {
-    new MutationObserver(tick).observe(document.documentElement, {
+  // Only react to nodes being added/removed (no attribute or text noise).
+  const startPageObserver = () =>
+    new MutationObserver(schedulePageTick).observe(document.documentElement, {
       childList: true,
       subtree: true,
-      attributes: true,
-      attributeFilter: ['class'],
     });
-  };
-  if (document.documentElement) start();
-  else document.addEventListener('DOMContentLoaded', start);
+  if (document.documentElement) startPageObserver();
+  else document.addEventListener('DOMContentLoaded', startPageObserver);
+
+  // Light safety net while an ad is on screen.
+  setInterval(() => { if (observedPlayer) playerTick(); }, 1000);
 })();
