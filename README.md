@@ -12,7 +12,17 @@ It works in three layers:
 
 No app or script can block ads inside the **official YouTube app** on Android or iOS, because the app is closed and cannot be modified. This project works for **YouTube in a browser** (`youtube.com`, `m.youtube.com`, `music.youtube.com`). Open YouTube in the browser, and add it to your home screen if you want an app-like icon.
 
-## Install on Android
+## Mobile apps (easiest)
+
+Download the latest build from the [Releases page](https://github.com/PragadeeshwarPR/youtube-ad-blocker/releases/tag/latest). Each app is YouTube with the ad blocker built in.
+
+**Android:** download `YouTubeAdBlocker.apk`, open it and allow "Install unknown apps" when asked.
+
+**iPhone / iPad:** download `YouTubeAdBlocker.ipa` and install it with **Sideloadly** or **AltStore** using your Apple ID. A free Apple ID makes the app expire after 7 days, and you reinstall it then.
+
+Google may refuse sign-in inside these apps. Watching signed out works.
+
+## Or use a browser: Android
 
 Pick a browser that supports extensions:
 
@@ -24,7 +34,7 @@ Pick a browser that supports extensions:
 
 *Alternative:* in Firefox, install **uBlock Origin** and add `filters/youtube-ad-blocker.txt` under *Settings → Filter lists → Import*.
 
-## Install on iOS / iPadOS
+## Or use a browser: iOS / iPadOS
 
 1. Install the free **Userscripts** app from the App Store (or **Stay**).
 2. Enable it in *Settings → Apps → Safari → Extensions → Userscripts* and allow `youtube.com`.
